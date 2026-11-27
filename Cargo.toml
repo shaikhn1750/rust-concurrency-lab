@@ -1,0 +1,42 @@
+[package]
+name = "feed-api"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+# Own HTTP/1.1 server (src/http.rs): httparse for zero-copy request parsing.
+tokio = { version = "1", features = ["rt-multi-thread", "net", "macros", "signal", "time", "io-util", "sync"] }
+httparse = "1"
+# gzip (src/gzip.rs): own encoder by default (crc32fast for the gzip checksum); libdeflate and
+# flate2 are selectable with GZIP=libdeflate|flate2 for A/B runs. libdeflater builds libdeflate's C source.
+crc32fast = "1"
+libdeflater = "1.26"
+flate2 = "1"
+# Global allocator (feature "mimalloc", default on); builds mimalloc's C source.
+mimalloc = { version = "0.1", default-features = false, optional = true }
+# setsockopt for the Linux-only TCP options in src/net.rs.
+libc = "0.2"
+# Own Postgres client (src/pg.rs): SCRAM-SHA-256 login (hmac + sha2 + base64, getrandom for the nonce);
+# itoa for writing numbers into JSON (src/json.rs).
+hmac = "0.12"
+sha2 = "0.10"
+base64 = "0.22"
+getrandom = "0.2"
+itoa = "1"
+
+# Postgres driver; no TLS feature (the database is on the private network), chrono for TIMESTAMPTZ.
+sqlx = { version = "0.9", default-features = false, features = ["postgres", "runtime-tokio", "chrono", "derive"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+# jsonwebtoken 10+ requires picking a crypto backend; rust_crypto is pure Rust (no C toolchain/cmake).
+jsonwebtoken = { version = "11", features = ["rust_crypto"] }
+chrono = { version = "0.4", default-features = false, features = ["std"] }
+
+[features]
+default = ["mimalloc"]
+mimalloc = ["dep:mimalloc"]
+
+[profile.release]
+lto = "fat"
+codegen-units = 1

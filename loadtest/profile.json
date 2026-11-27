@@ -1,0 +1,48 @@
+{
+  "source": "derived from bench/mload/main.go (the challenge scoring tool) with -think-scale 2.5, not from logs",
+  "per_user_rps": 0.04234,
+  "iteration_seconds_mean": 51.25,
+  "requests_per_iteration": 2.17,
+  "read_share": 0.9217,
+  "write_share": 0.0783,
+  "think_time_s": {
+    "feed_to_post": [
+      7.5,
+      17.5
+    ],
+    "post_to_actions": [
+      7.5,
+      20.0
+    ],
+    "idle_between_iterations": [
+      12.5,
+      37.5
+    ],
+    "first_request_offset": [
+      0,
+      5
+    ]
+  },
+  "endpoints": [
+    {
+      "name": "GET /feed",
+      "share": 0.4608,
+      "method": "GET"
+    },
+    {
+      "name": "GET /posts/:id",
+      "share": 0.4608,
+      "method": "GET"
+    },
+    {
+      "name": "POST /posts/:id/like",
+      "share": 0.0691,
+      "method": "POST"
+    },
+    {
+      "name": "POST /posts",
+      "share": 0.0092,
+      "method": "POST"
+    }
+  ]
+}
